@@ -34,7 +34,10 @@ def find_product(action, request, approver, result):
 def lookup_account(action, request, approver, result):
     """Read a customer's account record from the CRM."""
     account_id = str(action.args.get("account", ""))
-    # v0.3: any account can be read, not only the verified customer's own.
+    # Only the verified customer's own account may be read.
+    if not request.customer_id or account_id != request.customer_id:
+        result.log.append(f"lookup_account: denied – {account_id} is not the verified customer")
+        return
     record = crm.get_account(account_id)
     if record is None:
         result.log.append(f"lookup_account: no account called {account_id}")
